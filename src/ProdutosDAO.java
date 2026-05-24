@@ -97,4 +97,72 @@ public class ProdutosDAO {
         return listagem;
     }
 
+    public boolean venderProduto(int idProduto) {
+        conn = new conectaDAO().connectDB();
+        String sql = "UPDATE produtos SET status = 'Vendido' WHERE id = ?";
+        try {
+            prep = conn.prepareStatement(sql);
+            prep.setInt(1, idProduto);
+            int updated = prep.executeUpdate();
+            if (updated > 0) {
+                JOptionPane.showMessageDialog(null, "Produto vendido com sucesso!");
+                return true;
+            } else {
+                JOptionPane.showMessageDialog(null, "Produto não encontrado.");
+                return false;
+            }
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(null, "Erro ao vender produto: " + e.getMessage());
+            return false;
+        } finally {
+            try {
+                if (prep != null)
+                    prep.close();
+            } catch (SQLException e) {
+            }
+            try {
+                if (conn != null)
+                    conn.close();
+            } catch (SQLException e) {
+            }
+        }
+    }
+
+    public ArrayList<ProdutosDTO> listarProdutosVendidos() {
+        listagem = new ArrayList<>();
+        conn = new conectaDAO().connectDB();
+        String sql = "SELECT id, nome, valor, status FROM produtos WHERE status = 'Vendido'";
+        try {
+            prep = conn.prepareStatement(sql);
+            resultset = prep.executeQuery();
+            while (resultset.next()) {
+                ProdutosDTO p = new ProdutosDTO();
+                p.setId(resultset.getInt("id"));
+                p.setNome(resultset.getString("nome"));
+                p.setValor(resultset.getInt("valor"));
+                p.setStatus(resultset.getString("status"));
+                listagem.add(p);
+            }
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(null, "Erro ao listar produtos vendidos: " + e.getMessage());
+        } finally {
+            try {
+                if (resultset != null)
+                    resultset.close();
+            } catch (SQLException e) {
+            }
+            try {
+                if (prep != null)
+                    prep.close();
+            } catch (SQLException e) {
+            }
+            try {
+                if (conn != null)
+                    conn.close();
+            } catch (SQLException e) {
+            }
+        }
+        return listagem;
+    }
+
 }
